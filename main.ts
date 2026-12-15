@@ -17,6 +17,23 @@ function validate(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  if (line !== line.trim()) {
+    throw new Error("entry must not have leading or trailing whitespace");
+  }
+  if (line.includes("\t") || line.includes("  ")) {
+    throw new Error("entry must use single spaces only");
+  }
+  for (const ch of line) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      throw new Error("entry must not contain control characters");
+    }
+  }
+  // The written file is the line plus one trailing newline, nothing else.
+  const bytes = Buffer.byteLength(line + "\n", "utf8");
+  if (bytes < 2) {
+    throw new Error("entry file would be empty");
+  }
 }
 
 validate(LINE);
